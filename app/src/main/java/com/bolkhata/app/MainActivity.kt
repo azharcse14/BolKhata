@@ -47,6 +47,6 @@ class MainActivity : ComponentActivity() {
     /** Never listen behind the user's back. */
     override fun onStop() {
         super.onStop()
-        if (!isChangingConfigurations) voice.cancel()
+        if (!isChangingConfigurations) voice.stopListening()
     }
 }

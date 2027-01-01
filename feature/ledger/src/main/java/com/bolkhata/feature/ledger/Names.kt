@@ -2,7 +2,7 @@ package com.bolkhata.feature.ledger
 
 import java.text.Normalizer
 
-private val honorifics = setOf("ভাই", "আপা", "চাচা", "সাহেব")
+internal val honorifics = setOf("ভাই", "আপা", "চাচা", "সাহেব")
 
 /** The stored, unique form of a name: NFC, trimmed, single spaces. */
 fun normalizeName(name: String): String =

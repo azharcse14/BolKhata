@@ -8,5 +8,7 @@ android {
 
 dependencies {
     api(project(":core:speech"))
-    api(project(":core:reply"))
+
+    testImplementation(libs.junit)
+    testImplementation(libs.coroutines.test)
 }

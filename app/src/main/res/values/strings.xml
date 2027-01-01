@@ -68,4 +68,10 @@
     <string name="mic_permission_title">মাইক্রোফোন ব্যবহার করব?</string>
     <string name="mic_permission_text">আপনার কথা শুনে হিসাব লিখতে মাইক্রোফোন লাগে। কথা ফোনেই লেখা হয়, কোথাও পাঠানো বা জমা রাখা হয় না।</string>
     <string name="mic_permission_ok">ঠিক আছে</string>
+    <string name="type_error">কী ধরনের হিসাব, বেছে নিন</string>
+    <string name="saved">লিখে রাখলাম।</string>
+    <string name="saved_with_balance">লিখে রাখলাম। %1$s-এর মোট বাকি %2$s টাকা।</string>
+    <string name="balance_is">%1$s-এর কাছে বাকি আছে %2$s টাকা।</string>
+    <string name="not_in_khata">খাতায় %1$s নামে কেউ নেই।</string>
+    <string name="not_understood">বুঝতে পারিনি। আরেকবার বলুন, অথবা হাতে লিখুন।</string>
 </resources>

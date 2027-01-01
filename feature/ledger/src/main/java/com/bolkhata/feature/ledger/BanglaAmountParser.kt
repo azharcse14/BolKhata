@@ -45,6 +45,13 @@ object BanglaAmountParser {
         emptyList() // larger than a Long
     }
 
+    /** Whether [word] is part of an amount: a number, a scale, or the currency. */
+    internal fun isAmountWord(word: String): Boolean = tokens(word).let { parts ->
+        parts.isNotEmpty() && parts.all {
+            it in numbers || it in scales || it in modifiers || it[0].isDigit() || it == "৳" || it.startsWith("টাকা")
+        }
+    }
+
     private fun tokens(text: String): List<String> =
         token.findAll(clean(text).replace("টাকা", " টাকা").replace(Regex("['’‘]"), ""))
             .flatMap { split(it.value) }.toList()

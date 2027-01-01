@@ -30,28 +30,39 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.bolkhata.feature.ledger.BanglaAmountParser
 import com.bolkhata.feature.ledger.EntryType
+import com.bolkhata.feature.ledger.Extraction
 import com.bolkhata.feature.ledger.MAX_AMOUNT_PAISA
 import com.bolkhata.feature.ledger.Person
 import kotlinx.coroutines.launch
 
-/** Manual entry. The amount may be typed as digits or words: ৫০০, দেড় হাজার. */
+/**
+ * Writes an entry by hand, or confirms what was [heard]. What is missing from [draft] is marked at once if it was heard.
+ * The amount may be typed as digits or words: ৫০০, দেড় হাজার.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun EntrySheet(viewModel: LedgerViewModel, initialPerson: String, close: () -> Unit) {
-    var type by rememberSaveable { mutableStateOf(EntryType.CREDIT_GIVEN) }
-    var person by rememberSaveable { mutableStateOf(initialPerson) }
-    var amount by rememberSaveable { mutableStateOf("") }
-    var note by rememberSaveable { mutableStateOf("") }
-    var showErrors by rememberSaveable { mutableStateOf(false) }
+fun EntrySheet(
+    viewModel: LedgerViewModel,
+    draft: Extraction.Add,
+    heard: String?,
+    save: (Extraction.Add) -> Unit,
+    close: () -> Unit,
+) {
+    var type by rememberSaveable { mutableStateOf(draft.type) }
+    var person by rememberSaveable { mutableStateOf(draft.person.orEmpty()) }
+    var amount by rememberSaveable { mutableStateOf(draft.amountPaisa?.let(::formatAmount).orEmpty()) }
+    var note by rememberSaveable { mutableStateOf(draft.note.orEmpty()) }
+    var showErrors by rememberSaveable { mutableStateOf(heard != null) }
     var similar by remember { mutableStateOf(emptyList<Person>()) }
     val scope = rememberCoroutineScope()
 
     val paisa = remember(amount) { BanglaAmountParser.parse(amount).singleOrNull()?.takeIf { it <= MAX_AMOUNT_PAISA } }
-    val personMissing = type.needsPerson && person.isBlank()
+    val needsPerson = type?.needsPerson != false
+    val personMissing = needsPerson && person.isBlank()
 
-    fun save(name: String) {
-        viewModel.add(type, name.takeIf { type.needsPerson }, paisa ?: return, note)
-        close()
+    fun finish(name: String) {
+        similar = emptyList()
+        save(Extraction.Add(type ?: return, name.takeIf { needsPerson }, paisa ?: return, note))
     }
 
     ModalBottomSheet(close, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
@@ -59,13 +70,17 @@ fun EntrySheet(viewModel: LedgerViewModel, initialPerson: String, close: () -> U
             Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).padding(bottom = 16.dp),
             Arrangement.spacedBy(12.dp),
         ) {
+            if (heard != null) Text("“$heard”", style = MaterialTheme.typography.bodyLarge)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 EntryType.entries.forEach { FilterChip(type == it, { type = it }, { Text(stringResource(it.label)) }) }
+            }
+            if (showErrors && type == null) {
+                Text(stringResource(R.string.type_error), color = MaterialTheme.colorScheme.error)
             }
             OutlinedTextField(
                 amount, { amount = it },
                 Modifier.fillMaxWidth(),
-                textStyle = MaterialTheme.typography.headlineMedium,
+                textStyle = MaterialTheme.typography.displaySmall,
                 label = { Text(stringResource(R.string.amount)) },
                 supportingText = {
                     if (paisa != null) Text(formatTaka(paisa))
@@ -74,7 +89,7 @@ fun EntrySheet(viewModel: LedgerViewModel, initialPerson: String, close: () -> U
                 isError = showErrors && paisa == null,
                 singleLine = true,
             )
-            if (type.needsPerson) {
+            if (needsPerson) {
                 OutlinedTextField(
                     person, { person = it },
                     Modifier.fillMaxWidth(),
@@ -94,9 +109,9 @@ fun EntrySheet(viewModel: LedgerViewModel, initialPerson: String, close: () -> U
                 Button(
                     {
                         showErrors = true
-                        if (paisa != null && !personMissing) scope.launch {
-                            similar = if (type.needsPerson) viewModel.similarPeople(person) else emptyList()
-                            if (similar.isEmpty()) save(person)
+                        if (type != null && paisa != null && !personMissing) scope.launch {
+                            similar = if (needsPerson) viewModel.similarPeople(person) else emptyList()
+                            if (similar.isEmpty()) finish(person)
                         }
                     },
                     Modifier.weight(1f),
@@ -111,10 +126,10 @@ fun EntrySheet(viewModel: LedgerViewModel, initialPerson: String, close: () -> U
             title = { Text(stringResource(R.string.which_person)) },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
-                    similar.forEach { TextButton({ save(it.name) }, Modifier.fillMaxWidth()) { Text(it.name) } }
+                    similar.forEach { TextButton({ finish(it.name) }, Modifier.fillMaxWidth()) { Text(it.name) } }
                 }
             },
-            confirmButton = { TextButton({ save(person) }) { Text(stringResource(R.string.new_person, person.trim())) } },
+            confirmButton = { TextButton({ finish(person) }) { Text(stringResource(R.string.new_person, person.trim())) } },
             dismissButton = { TextButton({ similar = emptyList() }) { Text(stringResource(R.string.cancel)) } },
         )
     }

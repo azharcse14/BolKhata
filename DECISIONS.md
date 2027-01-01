@@ -60,14 +60,8 @@ Range (206). `sizeBytes` and `sha256` are of the file as downloaded, so gzip fil
   the library, so the app does not repeat them.
 - 0.17.0 and later need a Kotlin compiler of 2.3 or newer.
 
-To check in M4:
-
-- **llm-light context is 1280 tokens**, shared by the system prompt, four Bangla examples and the answer. Measure the
-  prompt with `conversation.getTokenCount()` and shorten it if needed.
-- **llm-light system instruction.** The file's header shows prompt prefixes for the user and model turns but none for
-  a system turn. Confirm that `systemInstruction` reaches the model; otherwise put it in the user message.
-- The model card reports an empty user turn since LiteRT-LM 0.18.0 for the *thinking* Qwen3 file, caused by its chat
-  template. That template was not seen in the header of the `nothink` file we use. Confirm on a device.
+- The questions left open for M4 (context size of `llm-light`, whether `systemInstruction` arrives, empty user turns)
+  are settled: see "Understanding a sentence".
 
 ### Toolchain
 
@@ -117,10 +111,47 @@ For M4, from the synthetic speech: amounts often arrive as words without spaces 
 ভাইজের, and ষাট (60) was heard as সাত (7). So the rule-based parser needs spelling variants, and the amount must stay
 easy to see and correct on the card.
 
+### Understanding a sentence (M4)
+
+**The keyword rules run first; the language model is asked only when they do not find everything.** The spec has it the
+other way round. Measured on a computer with the same app code and the real models, on 55 sentences (39 used while
+writing the rules, 16 new ones):
+
+| | Model alone | Rules first, then model | Average time of a model answer |
+|---|---|---|---|
+| Rules, no model | | 45 of 55 (38 of 39 and 7 of 16) | |
+| Qwen3 0.6B (`llm-light`) | 14 | 45 | 6 s |
+| Qwen2.5 1.5B (`llm-mid`) | 41 | 48 | 11 s |
+| Gemma 4 E2B (`llm-best`) | 43 | 47 | 9 s |
+
+The times were taken on a busy computer and say nothing about a phone. Afterwards two things were fixed that these
+numbers do not include: Gemma's habit of writing the type as the intent (5 sentences), and a few words missing in the
+rules. The 16 new sentences are therefore no longer unseen; real sentences from users are needed for a fair number.
+
+- **`llm-light` adds nothing** over the rules: it copies names and notes from the examples in the prompt. Validation
+  removes those, but the download is hardly worth it. Dropping it, or not recommending it, is the owner's decision.
+- **Six examples in the prompt, not four.** Without one for a question and one for an unrelated sentence, the models
+  answered questions as if they were entries. The longest exchange was 678 tokens; `llm-light` allows 1280.
+- **The prompt gives the model the parser's amounts** in brackets, so it picks one and never calculates.
+- **If the model says EXPENSE or INCOME but names a person, the type is left empty** for the user to choose. Small models
+  file credit as an expense this way.
+- `systemInstruction` and the user turn do reach all three models.
+- On an emulator (CPU), `llm-mid` alone got all 6 spec sentences right inside the app, in 5 to 9 s each, using 2.2 GB of
+  memory. `llm-light` alone got 3, using 1 GB. The app, rules first, got all 6 with either.
+- An answer is cut off at its first complete JSON object, after 200 tokens, or after 45 s; then the rules' result is used.
+- A model whose GPU start fails, or crashes the app, uses the CPU from then on. Only the failing start has been tested.
+- The card never fills in what was not said. The name is matched with the khata only when the user taps OK.
+- A question about a person who is not in the khata under exactly that name lists the similar names with their balances.
+- "I borrowed from X" has no entry type in the spec, so the rules do not turn it into credit given.
+- Debug builds have a second launcher icon, "BolKhata check", which runs the spec's sentences through the real model.
+
 ## Owner must test on a real phone
 
 - M2: a large download with the screen off, over the owner's own Wi-Fi and mobile data. Some phone makers stop
   background work.
 - M3: Bangla recognition in airplane mode, in a real shop with noise, by several speakers. Only a synthetic voice has
   been tried so far. Check names, amounts, and whether the first word is kept.
-- M4: GPU and CPU loading, speed, memory and accuracy of each LLM.
+- M4: GPU and CPU loading, speed, memory and accuracy of each LLM. Open "BolKhata check" in a debug build; it reports
+  these sentences for the largest installed model. Then speak entries and check the card.
+  On an emulator a few sentences were garbled while the computer was overloaded, so also try the first sentence after
+  opening the app, while the language model is still loading.

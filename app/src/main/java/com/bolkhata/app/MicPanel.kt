@@ -35,6 +35,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.bolkhata.core.session.NothingHeardException
+import com.bolkhata.core.session.SessionState
 
 /** The microphone button and what it heard. */
 @Composable
@@ -47,7 +49,8 @@ fun MicPanel(voice: VoiceViewModel, openModels: () -> Unit) {
         denied = !granted
         if (granted) voice.listen()
     }
-    val busy = state is VoiceState.Listening || state is VoiceState.Loading
+    val listening = state as? SessionState.Listening
+    val waiting = listening?.ready == false || state is SessionState.Thinking
 
     Column(
         Modifier.fillMaxWidth().padding(16.dp),
@@ -57,7 +60,7 @@ fun MicPanel(voice: VoiceViewModel, openModels: () -> Unit) {
         FilledIconButton(
             onClick = {
                 when {
-                    state is VoiceState.Listening -> voice.stop()
+                    listening != null -> voice.stop()
                     context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED -> {
                         denied = false
                         voice.listen()
@@ -66,22 +69,33 @@ fun MicPanel(voice: VoiceViewModel, openModels: () -> Unit) {
                 }
             },
             modifier = Modifier.size(96.dp),
-            enabled = state !is VoiceState.Loading,
+            enabled = !waiting,
         ) {
-            when (state) {
-                VoiceState.Loading -> CircularProgressIndicator()
-                is VoiceState.Listening ->
+            when {
+                waiting -> CircularProgressIndicator()
+                listening != null ->
                     Icon(painterResource(R.drawable.ic_stop), stringResource(R.string.mic_stop), Modifier.size(48.dp))
                 else -> Icon(painterResource(R.drawable.ic_mic), stringResource(R.string.mic_start), Modifier.size(48.dp))
             }
         }
+        val noModel = (state as? SessionState.Error)?.cause is NoVoiceModelException
         val text = when (val current = state) {
-            VoiceState.Idle -> stringResource(if (denied) R.string.mic_denied else R.string.mic_hint)
-            VoiceState.Loading -> stringResource(R.string.mic_loading)
-            is VoiceState.Listening -> current.text.ifEmpty { stringResource(R.string.mic_listening) }
-            is VoiceState.Heard -> current.text.ifEmpty { stringResource(R.string.mic_silence) }
-            VoiceState.NoModel -> stringResource(R.string.mic_no_model)
-            VoiceState.Failed -> stringResource(R.string.mic_failed)
+            SessionState.Idle -> stringResource(if (denied) R.string.mic_denied else R.string.mic_hint)
+            is SessionState.Listening -> current.text.ifEmpty {
+                stringResource(if (current.ready) R.string.mic_listening else R.string.mic_loading)
+            }
+            is SessionState.Thinking -> current.text
+            is SessionState.Confirming -> answer(current.draft, current.text)
+            is SessionState.Saved -> current.result.person?.let {
+                stringResource(R.string.saved_with_balance, it.name, formatAmount(it.balancePaisa))
+            } ?: stringResource(R.string.saved)
+            is SessionState.Error -> stringResource(
+                when {
+                    noModel -> R.string.mic_no_model
+                    current.cause is NothingHeardException -> R.string.mic_silence
+                    else -> R.string.mic_failed
+                },
+            )
         }
         Text(
             text,
@@ -90,8 +104,8 @@ fun MicPanel(voice: VoiceViewModel, openModels: () -> Unit) {
             textAlign = TextAlign.Center,
         )
         when {
-            busy -> TextButton(voice::cancel) { Text(stringResource(R.string.cancel)) }
-            state is VoiceState.NoModel -> TextButton(openModels) { Text(stringResource(R.string.models)) }
+            listening != null || state is SessionState.Thinking -> TextButton(voice::cancel) { Text(stringResource(R.string.cancel)) }
+            noModel -> TextButton(openModels) { Text(stringResource(R.string.models)) }
             // After two refusals Android no longer asks, so the way back is the system settings.
             denied -> TextButton({
                 val app = Uri.fromParts("package", context.packageName, null)
@@ -114,4 +128,14 @@ fun MicPanel(voice: VoiceViewModel, openModels: () -> Unit) {
             dismissButton = { TextButton({ explaining = false }) { Text(stringResource(R.string.not_now)) } },
         )
     }
+}
+
+@Composable
+private fun answer(understood: Understood, heard: String): String = when (understood) {
+    is Understood.NewEntry -> heard // the card is open
+    is Understood.Balance ->
+        if (understood.people.isEmpty()) stringResource(R.string.not_in_khata, understood.name)
+        else understood.people.map { stringResource(R.string.balance_is, it.name, formatAmount(it.balancePaisa)) }
+            .joinToString("\n")
+    Understood.Nothing -> "“$heard”\n" + stringResource(R.string.not_understood)
 }

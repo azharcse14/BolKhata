@@ -18,6 +18,9 @@ fun formatTaka(paisa: Long): String {
     return (if (paisa < 0) "-৳" else "৳") + format.format(BigDecimal.valueOf(paisa, 2).abs())
 }
 
+/** ৫০০ or ১,২৩,৪৫৬: for a sentence, or to edit. */
+fun formatAmount(paisa: Long): String = formatTaka(paisa).replace("৳", "")
+
 fun formatTime(millis: Long): String = dateFormat.format(Instant.ofEpochMilli(millis).atZone(ZoneId.systemDefault()))
 
 /** ৩৪৭ MB or ২.৫ GB. */

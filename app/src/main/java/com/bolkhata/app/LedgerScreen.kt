@@ -40,8 +40,10 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.bolkhata.core.session.SessionState
 import com.bolkhata.feature.ledger.EntryRow
 import com.bolkhata.feature.ledger.EntryType
+import com.bolkhata.feature.ledger.Extraction
 import com.bolkhata.feature.ledger.PersonBalance
 import kotlinx.coroutines.launch
 
@@ -108,7 +110,24 @@ fun LedgerScreen(viewModel: LedgerViewModel, voice: VoiceViewModel, openModels: 
         }
     }
 
-    if (adding) EntrySheet(viewModel, person?.name.orEmpty()) { adding = false }
+    if (adding) {
+        EntrySheet(
+            viewModel,
+            Extraction.Add(EntryType.CREDIT_GIVEN, person?.name, null),
+            heard = null,
+            save = {
+                viewModel.add(it.type!!, it.person, it.amountPaisa!!, it.note.orEmpty())
+                adding = false
+            },
+            close = { adding = false },
+        )
+    }
+
+    val confirming = voice.state.collectAsStateWithLifecycle().value as? SessionState.Confirming
+    val entry = confirming?.draft as? Understood.NewEntry
+    if (entry != null) {
+        EntrySheet(viewModel, entry.draft, confirming.text, save = voice::confirm, close = voice::cancel)
+    }
 }
 
 @Composable

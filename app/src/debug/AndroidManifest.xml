@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- A second launcher icon, in debug builds only. -->
+        <activity
+            android:name="com.bolkhata.app.ExtractionCheckActivity"
+            android:exported="true"
+            android:label="BolKhata check"
+            android:taskAffinity="com.bolkhata.app.check">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

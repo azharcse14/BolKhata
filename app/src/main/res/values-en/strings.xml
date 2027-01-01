@@ -68,4 +68,10 @@
     <string name="mic_permission_title">Use the microphone?</string>
     <string name="mic_permission_text">The microphone is needed to write down what you say. Speech is recognized on the phone; it is never sent or stored.</string>
     <string name="mic_permission_ok">OK</string>
+    <string name="type_error">Choose the kind of entry</string>
+    <string name="saved">Saved.</string>
+    <string name="saved_with_balance">Saved. %1$s owes %2$s taka in total.</string>
+    <string name="balance_is">%1$s owes %2$s taka.</string>
+    <string name="not_in_khata">There is nobody called %1$s in the khata.</string>
+    <string name="not_understood">I did not understand. Please try again, or write by hand.</string>
 </resources>
