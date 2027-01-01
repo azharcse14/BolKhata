@@ -19,3 +19,11 @@ fun formatTaka(paisa: Long): String {
 }
 
 fun formatTime(millis: Long): String = dateFormat.format(Instant.ofEpochMilli(millis).atZone(ZoneId.systemDefault()))
+
+/** ৩৪৭ MB or ২.৫ GB. */
+fun formatSize(bytes: Long): String {
+    val format = NumberFormat.getNumberInstance(bangla).apply { maximumFractionDigits = 1 }
+    return if (bytes >= 1_000_000_000) "${format.format(bytes / 1e9)} GB" else "${format.format((bytes + 999_999) / 1_000_000)} MB"
+}
+
+fun formatNumber(number: Int): String = NumberFormat.getNumberInstance(bangla).format(number)

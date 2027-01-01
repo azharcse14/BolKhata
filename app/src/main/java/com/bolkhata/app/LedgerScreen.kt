@@ -57,7 +57,7 @@ private val listPadding = PaddingValues(bottom = 96.dp) // room for the button
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun LedgerScreen(viewModel: LedgerViewModel) {
+fun LedgerScreen(viewModel: LedgerViewModel, openModels: () -> Unit) {
     var tab by rememberSaveable { mutableIntStateOf(0) }
     var personId by rememberSaveable { mutableStateOf<Long?>(null) }
     var adding by rememberSaveable { mutableStateOf(false) }
@@ -86,6 +86,7 @@ fun LedgerScreen(viewModel: LedgerViewModel) {
                 title = { Text(person?.name ?: stringResource(R.string.app_name)) },
                 actions = {
                     if (person != null) TextButton({ personId = null }) { Text(stringResource(R.string.back)) }
+                    else TextButton(openModels) { Text(stringResource(R.string.models)) }
                 },
             )
         },

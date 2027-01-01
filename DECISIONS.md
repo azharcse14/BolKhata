@@ -41,8 +41,8 @@ real phone, use the fallback in the spec: build upstream ourselves.
 
 ### 2. Model files: names, sizes and hashes
 
-All repositories are public and not gated. ASR and LLM files were confirmed to download without a login and to
-support HTTP Range (206). `sizeBytes` and `sha256` are of the file as downloaded, so gzip files are hashed before unpacking.
+All repositories are public and not gated. Every file was confirmed to download without a login and to support HTTP
+Range (206). `sizeBytes` and `sha256` are of the file as downloaded, so gzip files are hashed before unpacking.
 
 | id | File | sizeBytes | License |
 |---|---|---|---|
@@ -63,7 +63,7 @@ support HTTP Range (206). `sizeBytes` and `sha256` are of the file as downloaded
 - `bn.tzf.gz` is the Bengali-only pack. `gu-bn-pa-si-or-as.tzf.gz` also has Bengali, but upstream's `models.json`
   assigns `bn` to the former.
 - The Gemma file is 2.48 GB, not the 2.6 GB in the spec.
-- `tools/gen_manifest.py` (M2) regenerates these values; this table is the reference to compare with.
+- `python3 tools/gen_manifest.py` writes these values to `app/src/main/assets/models.json`.
 
 ## Differences from the spec
 
@@ -105,9 +105,21 @@ Other dependencies are added in the milestone that first uses them.
 - The parser also accepts সোয়া (+¼). It does not understand পয়সা; decimals such as ৫.৫০ work.
 - An entry must be more than zero and at most 10,000 crore taka.
 
+### Models (M2)
+
+- The manifest has one more field, `unpackedBytes`, so that the free-space check is exact for gzip files.
+- `ModelState.Downloading` has one more field, `waiting`, for when there is no suitable network. Otherwise a Wi-Fi only
+  download without Wi-Fi looks stuck.
+- Installed files are named with the first 8 digits of their hash, so a manifest update cannot be confused with an old file.
+- Cancelling keeps the partial file, so that mobile data is not wasted; downloading again resumes. Deleting removes it.
+- Network errors are retried 5 times with growing delays. A missing file, low storage or a wrong hash fails at once.
+- The voice model and VAD are one row on the screen, because neither works alone. Importing a file is offered for
+  language models only, and only the exact file in the manifest is accepted.
+- No mirrors are configured yet: `mirrorUrl` is null for every model.
+
 ## Owner must test on a real phone
 
-Nothing in M0 needs a phone. Later:
-
+- M2: a large download with the screen off, over the owner's own Wi-Fi and mobile data. Some phone makers stop
+  background work.
 - M3: Bangla recognition in airplane mode, especially whether the first word (the name) is kept.
 - M4: GPU and CPU loading, speed, memory and accuracy of each LLM.
