@@ -15,8 +15,6 @@ OUT = pathlib.Path(__file__).parent.parent / "app/src/main/assets/models.json"
 MODELS = [
     ("asr-bn", "asr", "বাংলা ভয়েস", "TelegramMessenger/TinyASR", "models/bn.tzf.gz", 3),
     ("vad", "vad", "কথা শনাক্তকরণ", "TelegramMessenger/TinyASR", "models/silero_vad.onnx.gz", 3),
-    ("llm-light", "llm", "Qwen3 0.6B", "litert-community/Qwen3-0.6B-int4",
-     "qwen3_0.6b_nothink_q4_block32_ekv1280.litertlm", 4),
     ("llm-mid", "llm", "Qwen2.5 1.5B", "litert-community/Qwen2.5-1.5B-Instruct",
      "Qwen2.5-1.5B-Instruct_multi-prefill-seq_q8_ekv4096.litertlm", 6),
     ("llm-best", "llm", "Gemma 4 E2B", "litert-community/gemma-4-E2B-it-litert-lm", "gemma-4-E2B-it.litertlm", 8),

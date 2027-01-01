@@ -20,6 +20,7 @@ class MainActivity : ComponentActivity() {
     private val ledger by viewModels<LedgerViewModel>()
     private val voice by viewModels<VoiceViewModel>()
     private val setup by viewModels<SetupViewModel>()
+    private val data by viewModels<DataViewModel>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -36,7 +37,7 @@ class MainActivity : ComponentActivity() {
                     firstRun == null -> {}
                     firstRun == true || showModels -> {
                         BackHandler(onBack = closeSetup)
-                        SetupScreen(setup, firstRun == true, closeSetup)
+                        SetupScreen(setup, data, firstRun == true, closeSetup)
                     }
                     else -> LedgerScreen(ledger, voice) { showModels = true }
                 }

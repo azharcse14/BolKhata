@@ -128,8 +128,8 @@ The times were taken on a busy computer and say nothing about a phone. Afterward
 numbers do not include: Gemma's habit of writing the type as the intent (5 sentences), and a few words missing in the
 rules. The 16 new sentences are therefore no longer unseen; real sentences from users are needed for a fair number.
 
-- **`llm-light` adds nothing** over the rules: it copies names and notes from the examples in the prompt. Validation
-  removes those, but the download is hardly worth it. Dropping it, or not recommending it, is the owner's decision.
+- **`llm-light` was dropped** from the model list (owner's decision, January 2027). It added nothing over the rules: it
+  copied names and notes from the examples in the prompt. Phones with less than 6 GB use the rules alone.
 - **Six examples in the prompt, not four.** Without one for a question and one for an unrelated sentence, the models
   answered questions as if they were entries. The longest exchange was 678 tokens; `llm-light` allows 1280.
 - **The prompt gives the model the parser's amounts** in brackets, so it picks one and never calculates.
@@ -145,6 +145,40 @@ rules. The 16 new sentences are therefore no longer unseen; real sentences from 
 - "I borrowed from X" has no entry type in the spec, so the rules do not turn it into credit given.
 - Debug builds have a second launcher icon, "BolKhata check", which runs the spec's sentences through the real model.
 
+### Errors, data and release (M5)
+
+- **A model that kills the app is not started again.** Before a start the engine notes what it is starting. If the app
+  then died of low memory or a native crash, the GPU is given up for the CPU, and the CPU for nothing; closing the app
+  during a load does not count. The next smaller installed model is tried, and if none starts the mic screen says so
+  and suggests a smaller one. Deleting and downloading the model again gives it another chance.
+- **Calls.** Android silences the recording during a call instead of stopping it. The app checks for that and says that
+  the microphone is not available.
+- **Export** is a readable JSON file with every entry that is not deleted. It is not encrypted, and the app says so.
+- **Import only adds.** Entries that are already there are skipped, and one wrong entry rejects the whole file.
+- **A name that is only ভাই, আপা, চাচা or সাহেব is left empty**, because the real name was not heard.
+- **R8** is on. LiteRT-LM ships no rules although its native code finds classes by name, so `proguard-rules.pro` keeps
+  them. `licenses.txt` holds the licenses of everything in the APK, including LiteRT-LM's own notices.
+
+To sign the release, the owner creates a key once and keeps it, with its passwords, outside the repository. Updates can
+only be installed if they are signed with the same key.
+
+```
+keytool -genkeypair -v -keystore ~/bolkhata.jks -alias bolkhata -keyalg RSA -keysize 4096 -validity 10000
+```
+
+Then `keystore.properties` in the project folder (ignored by git), and `./gradlew :app:assembleRelease`:
+
+```
+storeFile=/Users/NAME/bolkhata.jks
+storePassword=...
+keyAlias=bolkhata
+keyPassword=...
+```
+
+Tested on an emulator with the release APK signed with a test key: a fresh install, both downloads, then in airplane
+mode the permission, a spoken entry, a balance question, a sentence that needs the language model, export, deletion of
+everything and import.
+
 ## Owner must test on a real phone
 
 - M2: a large download with the screen off, over the owner's own Wi-Fi and mobile data. Some phone makers stop
@@ -155,3 +189,5 @@ rules. The 16 new sentences are therefore no longer unseen; real sentences from 
   these sentences for the largest installed model. Then speak entries and check the card.
   On an emulator a few sentences were garbled while the computer was overloaded, so also try the first sentence after
   opening the app, while the language model is still loading.
+- M5: the whole flow in airplane mode with the signed release APK, a real incoming call while speaking, and TalkBack.
+  On the emulator the first word of the very first sentence after installing was once lost (করিম ভাই became ভাই).

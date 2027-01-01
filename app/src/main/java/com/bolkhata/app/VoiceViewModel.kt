@@ -13,6 +13,7 @@ import com.bolkhata.feature.ledger.PersonBalance
 import com.bolkhata.feature.ledger.closeMatches
 import com.bolkhata.feature.ledger.extract
 import com.bolkhata.feature.ledger.normalizeName
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
@@ -39,6 +40,7 @@ class VoiceViewModel(app: Application) : AndroidViewModel(app) {
 
     private val session = VoiceSession(viewModelScope, engine, ::prepare, ::understand, ::store)
     val state = session.state
+    val modelFailed = assistant.failed.asStateFlow()
 
     /** Needs the microphone permission. */
     fun listen() {
@@ -61,7 +63,7 @@ class VoiceViewModel(app: Application) : AndroidViewModel(app) {
         val vad = models.state("vad").first()
         if (asr !is ModelState.Installed || vad !is ModelState.Installed) throw NoVoiceModelException()
         engine.load(asr.path, vad.path, "bn")
-        viewModelScope.launch { assistant.warmUp() } // while the user speaks
+        viewModelScope.launch { assistant.load() } // while the user speaks
     }
 
     private suspend fun understand(text: String): Understood = when (val found = extract(text, assistant::ask)) {

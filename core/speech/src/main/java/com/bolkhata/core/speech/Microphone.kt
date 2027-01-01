@@ -27,7 +27,7 @@ internal class Microphone : AudioInput {
     init {
         try {
             record.startRecording()
-            if (record.recordingState != AudioRecord.RECORDSTATE_RECORDING) throw IOException("the microphone is in use")
+            if (record.recordingState != AudioRecord.RECORDSTATE_RECORDING) throw MicrophoneBusyException()
         } catch (e: Exception) { // IllegalStateException when it could not be opened
             record.release()
             throw e
@@ -38,6 +38,8 @@ internal class Microphone : AudioInput {
         if (pcm.size != samples.size) pcm = ShortArray(samples.size)
         val n = record.read(pcm, 0, pcm.size)
         if (n < 0) throw IOException("the microphone failed: $n")
+        // During a call Android does not stop the recording; it only makes it silent.
+        if (record.activeRecordingConfiguration?.isClientSilenced == true) throw MicrophoneBusyException()
         for (i in 0 until n) samples[i] = pcm[i] / 32768f
         return n
     }

@@ -28,19 +28,6 @@
       "license": "Apache-2.0"
     },
     {
-      "id": "llm-light",
-      "type": "llm",
-      "title": "Qwen3 0.6B",
-      "url": "https://huggingface.co/litert-community/Qwen3-0.6B-int4/resolve/677c3daa175e7950962460ef052355a7f92e3049/qwen3_0.6b_nothink_q4_block32_ekv1280.litertlm",
-      "mirrorUrl": null,
-      "compressed": null,
-      "sizeBytes": 347251840,
-      "unpackedBytes": 347251840,
-      "sha256": "2df6821ec12702dafd33915e7a1a1adc7c4b053f3672fd9555dfaf3a114c4139",
-      "minRamGB": 4,
-      "license": "Apache-2.0"
-    },
-    {
       "id": "llm-mid",
       "type": "llm",
       "title": "Qwen2.5 1.5B",

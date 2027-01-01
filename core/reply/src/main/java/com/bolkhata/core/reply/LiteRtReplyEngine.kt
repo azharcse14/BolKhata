@@ -1,6 +1,8 @@
 package com.bolkhata.core.reply
 
 import android.annotation.SuppressLint
+import android.app.ActivityManager
+import android.app.ApplicationExitInfo
 import android.content.ComponentCallbacks2
 import android.content.Context
 import android.content.res.Configuration
@@ -11,6 +13,7 @@ import com.google.ai.edge.litertlm.Engine
 import com.google.ai.edge.litertlm.EngineConfig
 import com.google.ai.edge.litertlm.SamplerConfig
 import java.io.File
+import java.io.IOException
 import kotlin.time.Duration.Companion.minutes
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -33,10 +36,16 @@ class LiteRtReplyEngine(private val context: Context) : ReplyEngine {
     private var path: String? = null
     private var idle: Job? = null
 
-    /** Which backend works for a model, by file name. */
+    /** By model file: the backend to use if it is not the GPU, or [NONE]. And [TRYING], what is being started now. */
     private val backends = context.getSharedPreferences("reply_backends", Context.MODE_PRIVATE)
 
     init {
+        // A bad GPU driver, or too little memory, can kill the process instead of throwing.
+        backends.getString(TRYING, null)?.let { trying ->
+            val (backend, model) = trying.split(' ', limit = 2)
+            if (diedBadly()) remember(model, if (backend == GPU) CPU else NONE)
+            remember(TRYING, null)
+        }
         context.registerComponentCallbacks(object : ComponentCallbacks2 {
             override fun onTrimMemory(level: Int) {
                 // Leaving the app is not pressure; the idle timer handles that.
@@ -101,36 +110,46 @@ class LiteRtReplyEngine(private val context: Context) : ReplyEngine {
         engine?.let { if (path == modelPath) return it }
         free()
         path = modelPath
-        val model = File(modelPath).name
-        if (backends.getString(model, GPU) == GPU) {
-            // A bad GPU driver can crash the process instead of failing. CPU is stored first, so that after a crash
-            // the next start does not try the GPU again.
-            remember(model, CPU)
+        // With the time, so that a model that was deleted and downloaded again gets another chance.
+        val model = File(modelPath).run { "$name ${lastModified()}" }
+        val known = backends.getString(model, GPU)
+        if (known == NONE) throw IOException("this model has killed the app before")
+        if (known == GPU) {
             try {
-                return start(modelPath, Backend.GPU()).also { remember(model, GPU) }
+                return start(modelPath, Backend.GPU(), "$GPU $model")
             } catch (_: Exception) {
-                // no usable GPU
+                remember(model, CPU) // no usable GPU
             }
         }
-        return start(modelPath, Backend.CPU())
+        return start(modelPath, Backend.CPU(), "$CPU $model")
     }
 
-    private fun start(modelPath: String, backend: Backend): Engine {
+    private fun diedBadly(): Boolean = context.getSystemService(ActivityManager::class.java)
+        .getHistoricalProcessExitReasons(null, 0, 1).firstOrNull()?.reason in setOf(
+            ApplicationExitInfo.REASON_LOW_MEMORY,
+            ApplicationExitInfo.REASON_CRASH_NATIVE,
+            ApplicationExitInfo.REASON_SIGNALED,
+        )
+
+    private fun start(modelPath: String, backend: Backend, trying: String): Engine {
         val cache = File(context.cacheDir, "reply").apply { mkdirs() }
         val started = Engine(EngineConfig(modelPath = modelPath, backend = backend, cacheDir = cache.path))
+        remember(TRYING, trying)
         try {
             started.initialize()
         } catch (e: Exception) {
             runCatching { started.close() }
             throw e
+        } finally {
+            remember(TRYING, null)
         }
         engine = started
         return started
     }
 
     @SuppressLint("ApplySharedPref") // must be on disk before a possible crash
-    private fun remember(model: String, backend: String) {
-        backends.edit().putString(model, backend).commit()
+    private fun remember(key: String, value: String?) {
+        backends.edit().putString(key, value).commit()
     }
 
     private companion object {
@@ -139,5 +158,7 @@ class LiteRtReplyEngine(private val context: Context) : ReplyEngine {
 
         const val GPU = "gpu"
         const val CPU = "cpu"
+        const val NONE = "none"
+        const val TRYING = "trying"
     }
 }

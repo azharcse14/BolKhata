@@ -37,6 +37,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -88,7 +89,7 @@ fun LedgerScreen(viewModel: LedgerViewModel, voice: VoiceViewModel, openModels: 
                 title = { Text(person?.name ?: stringResource(R.string.app_name)) },
                 actions = {
                     if (person != null) TextButton({ personId = null }) { Text(stringResource(R.string.back)) }
-                    else TextButton(openModels) { Text(stringResource(R.string.models)) }
+                    else TextButton(openModels) { Text(stringResource(R.string.settings)) }
                 },
             )
         },
@@ -139,7 +140,7 @@ private fun Home(viewModel: LedgerViewModel, voice: VoiceViewModel, openModels: 
         item {
             Card(Modifier.padding(16.dp).fillMaxWidth()) {
                 Column(Modifier.padding(16.dp), Arrangement.spacedBy(8.dp)) {
-                    Text(stringResource(R.string.today), style = MaterialTheme.typography.titleMedium)
+                    Text(stringResource(R.string.today), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
                     EntryType.entries.forEach { type ->
                         Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}, Arrangement.SpaceBetween) {
                             Text(stringResource(type.label))

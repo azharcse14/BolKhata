@@ -30,8 +30,9 @@ class ExtractionCheckActivity : ComponentActivity() {
 
     private suspend fun check() {
         val assistant = (application as BolKhataApp).assistant
-        val model = assistant.model() ?: return report("No language model is installed.")
-        report("${model.first}, loaded in ${measureTimedValue { assistant.warmUp() }.duration}")
+        val (model, loading) = measureTimedValue { assistant.load() }
+        if (model == null) return report("No language model is installed, or none starts.")
+        report("$model, loaded in $loading")
         fun right(found: Extraction?, expected: Extraction) =
             (if (found is Extraction.Add) found.copy(note = null) else found) == expected
         var byModel = 0

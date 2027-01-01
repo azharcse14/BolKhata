@@ -73,6 +73,10 @@ interface LedgerDao {
     @Query("$ROWS ORDER BY e.createdAt DESC, e.id DESC LIMIT :limit")
     fun recent(limit: Int): Flow<List<EntryRow>>
 
+    /** Oldest first. */
+    @Query("$ROWS ORDER BY e.createdAt, e.id")
+    suspend fun all(): List<EntryRow>
+
     @Query("SELECT type, SUM(amountPaisa) AS totalPaisa FROM Entry WHERE deletedAt IS NULL AND createdAt >= :since GROUP BY type")
     fun totalsSince(since: Long): Flow<List<TypeTotal>>
 
@@ -94,6 +98,23 @@ interface LedgerDao {
 
     @Insert
     suspend fun insert(person: Person): Long
+
+    /** All or none. */
+    @Transaction
+    suspend fun addAll(adds: List<suspend () -> Unit>) = adds.forEach { it() }
+
+    @Query("DELETE FROM Entry")
+    suspend fun deleteEntries()
+
+    @Query("DELETE FROM Person")
+    suspend fun deletePeople()
+
+    /** For good, unlike [delete]. */
+    @Transaction
+    suspend fun deleteAll() {
+        deleteEntries()
+        deletePeople()
+    }
 
     /** Saves an entry, creating the person if nobody has exactly this name. */
     @Transaction

@@ -74,4 +74,19 @@
     <string name="balance_is">%1$s-এর কাছে বাকি আছে %2$s টাকা।</string>
     <string name="not_in_khata">খাতায় %1$s নামে কেউ নেই।</string>
     <string name="not_understood">বুঝতে পারিনি। আরেকবার বলুন, অথবা হাতে লিখুন।</string>
+    <string name="settings">সেটিংস</string>
+    <string name="please_wait">একটু অপেক্ষা করুন</string>
+    <string name="mic_busy">এখন মাইক্রোফোন পাওয়া যাচ্ছে না: কল চলছে, অন্য অ্যাপ ব্যবহার করছে, বা মাইক্রোফোন বন্ধ করা আছে।</string>
+    <string name="model_failed">ভাষা মডেলটি এই ফোনে চলছে না, তাই শুধু সহজ বাক্য বুঝব। সেটিংসে গিয়ে ছোট মডেল নামান।</string>
+    <string name="your_data">আপনার হিসাব</string>
+    <string name="export_data">ফাইলে রাখুন</string>
+    <string name="import_data">ফাইল থেকে ফিরিয়ে আনুন</string>
+    <string name="export_note">ফাইলে সবার নাম ও হিসাব খোলা অবস্থায় থাকে। নিরাপদ জায়গায় রাখুন।</string>
+    <string name="export_done">ফাইলে রাখা হয়েছে।</string>
+    <string name="export_failed">ফাইলে রাখা যায়নি।</string>
+    <string name="import_done">%1$s টি নতুন হিসাব যোগ হয়েছে।</string>
+    <string name="import_failed">এটি বলখাতার ঠিক ফাইল নয়। কিছু যোগ হয়নি।</string>
+    <string name="delete_all">সব মুছে ফেলুন</string>
+    <string name="delete_all_text">সব হিসাব, নাম ও মডেল চিরতরে মুছে যাবে। ফেরানো যাবে না। আগে ফাইলে রেখে নিতে পারেন।</string>
+    <string name="licenses">ওপেন সোর্স লাইসেন্স</string>
 </resources>

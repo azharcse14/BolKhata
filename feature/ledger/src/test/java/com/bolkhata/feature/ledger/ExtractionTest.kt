@@ -33,6 +33,8 @@ class ExtractionTest {
         rules("তাহের ২০০ টাকা বাকি নিল", Add(CREDIT_GIVEN, "তাহের", 20_000))
         rules("রহিম বাকি শোধ করল ৪০০ টাকা", Add(PAYMENT_RECEIVED, "রহিম", 40_000))
         rules("বাকি নিল ৪০০ টাকা", Add(CREDIT_GIVEN, null, 40_000))
+        rules("ভাই পাঁচশ টাকা বাকি নীল", Add(CREDIT_GIVEN, null, 50_000))
+        rules("ভাইয়ের বাকি কত", QueryBalance(null))
         rules("করিম ভাই বাকি নিল", Add(CREDIT_GIVEN, "করিম ভাই", null))
     }
 

@@ -165,8 +165,10 @@ private fun isNotName(word: String) = word in notNames || BanglaAmountParser.isA
 
 private fun String.startsWithAny(vararg stems: String) = stems.any { startsWith(normalizeName(it)) }
 
-/** Removes the case ending from a name: করিম ভাইয়ের becomes করিম ভাই. */
-private fun cleanPerson(person: String, said: String): String {
+/** Removes the case ending from a name: করিম ভাইয়ের becomes করিম ভাই. Null if it is only ভাই. */
+private fun cleanPerson(person: String, said: String): String? {
+    // The name before it was not heard.
+    if (person.split(' ').all { word -> honorifics.any { word.startsWith(it) } }) return null
     val last = person.substringAfterLast(' ')
     // Also ভাইজের, as speech recognition sometimes writes it.
     honorifics.find { last != it && last.startsWith(it) }?.let { return person.dropLast(last.length - it.length) }

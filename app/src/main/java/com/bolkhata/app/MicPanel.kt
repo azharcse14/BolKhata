@@ -30,11 +30,13 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.bolkhata.core.speech.MicrophoneBusyException
 import com.bolkhata.core.session.NothingHeardException
 import com.bolkhata.core.session.SessionState
 
@@ -42,6 +44,7 @@ import com.bolkhata.core.session.SessionState
 @Composable
 fun MicPanel(voice: VoiceViewModel, openModels: () -> Unit) {
     val state by voice.state.collectAsStateWithLifecycle()
+    val modelFailed by voice.modelFailed.collectAsStateWithLifecycle()
     val context = LocalContext.current
     var explaining by rememberSaveable { mutableStateOf(false) }
     var denied by rememberSaveable { mutableStateOf(false) }
@@ -57,6 +60,7 @@ fun MicPanel(voice: VoiceViewModel, openModels: () -> Unit) {
         Arrangement.spacedBy(12.dp),
         Alignment.CenterHorizontally,
     ) {
+        val pleaseWait = stringResource(R.string.please_wait)
         FilledIconButton(
             onClick = {
                 when {
@@ -72,7 +76,7 @@ fun MicPanel(voice: VoiceViewModel, openModels: () -> Unit) {
             enabled = !waiting,
         ) {
             when {
-                waiting -> CircularProgressIndicator()
+                waiting -> CircularProgressIndicator(Modifier.semantics { contentDescription = pleaseWait })
                 listening != null ->
                     Icon(painterResource(R.drawable.ic_stop), stringResource(R.string.mic_stop), Modifier.size(48.dp))
                 else -> Icon(painterResource(R.drawable.ic_mic), stringResource(R.string.mic_start), Modifier.size(48.dp))
@@ -92,6 +96,7 @@ fun MicPanel(voice: VoiceViewModel, openModels: () -> Unit) {
             is SessionState.Error -> stringResource(
                 when {
                     noModel -> R.string.mic_no_model
+                    current.cause is MicrophoneBusyException -> R.string.mic_busy
                     current.cause is NothingHeardException -> R.string.mic_silence
                     else -> R.string.mic_failed
                 },
@@ -111,6 +116,9 @@ fun MicPanel(voice: VoiceViewModel, openModels: () -> Unit) {
                 val app = Uri.fromParts("package", context.packageName, null)
                 context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, app))
             }) { Text(stringResource(R.string.open_settings)) }
+        }
+        if (modelFailed) {
+            Text(stringResource(R.string.model_failed), color = MaterialTheme.colorScheme.error, textAlign = TextAlign.Center)
         }
     }
 

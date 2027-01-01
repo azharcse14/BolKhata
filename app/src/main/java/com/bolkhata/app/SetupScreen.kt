@@ -35,6 +35,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -42,7 +43,7 @@ import com.bolkhata.core.models.ModelError
 import com.bolkhata.core.models.ModelState
 
 @Composable
-fun SetupScreen(viewModel: SetupViewModel, firstRun: Boolean, close: () -> Unit) {
+fun SetupScreen(viewModel: SetupViewModel, data: DataViewModel, firstRun: Boolean, close: () -> Unit) {
     Scaffold(
         bottomBar = {
             OutlinedButton(close, Modifier.fillMaxWidth().padding(16.dp).padding(bottom = 24.dp)) {
@@ -53,19 +54,24 @@ fun SetupScreen(viewModel: SetupViewModel, firstRun: Boolean, close: () -> Unit)
         LazyColumn(Modifier.padding(padding).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             item {
                 Column(Modifier.padding(top = 16.dp), Arrangement.spacedBy(8.dp)) {
-                    Text(stringResource(R.string.setup_title), style = MaterialTheme.typography.headlineMedium)
+                    Text(
+                        stringResource(if (firstRun) R.string.setup_title else R.string.settings),
+                        Modifier.semantics { heading() },
+                        style = MaterialTheme.typography.headlineMedium,
+                    )
                     Text(stringResource(R.string.setup_intro))
                     Text(stringResource(R.string.device_info, formatNumber(viewModel.ramGB), formatSize(viewModel.freeBytes)))
                 }
             }
             section(R.string.recommended, viewModel.recommended, viewModel)
             section(R.string.other_models, viewModel.others, viewModel)
+            if (!firstRun) item { DataSection(data) }
         }
     }
 }
 
 private fun LazyListScope.section(title: Int, models: List<ModelItem>, viewModel: SetupViewModel) {
-    item { Text(stringResource(title), Modifier.padding(top = 8.dp), style = MaterialTheme.typography.titleMedium) }
+    item { Text(stringResource(title), Modifier.padding(top = 8.dp).semantics { heading() }, style = MaterialTheme.typography.titleMedium) }
     items(models, { it.key }) { ModelCard(it, viewModel) }
 }
 

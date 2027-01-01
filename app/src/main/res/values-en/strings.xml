@@ -74,4 +74,19 @@
     <string name="balance_is">%1$s owes %2$s taka.</string>
     <string name="not_in_khata">There is nobody called %1$s in the khata.</string>
     <string name="not_understood">I did not understand. Please try again, or write by hand.</string>
+    <string name="settings">Settings</string>
+    <string name="please_wait">Please wait</string>
+    <string name="mic_busy">The microphone is not available: there is a call, another app is using it, or it is switched off.</string>
+    <string name="model_failed">The language model does not run on this phone, so only simple sentences are understood. Download a smaller model in Settings.</string>
+    <string name="your_data">Your data</string>
+    <string name="export_data">Export to a file</string>
+    <string name="import_data">Import from a file</string>
+    <string name="export_note">The file contains all names and entries, unprotected. Keep it somewhere safe.</string>
+    <string name="export_done">Exported.</string>
+    <string name="export_failed">The export failed.</string>
+    <string name="import_done">%1$s new entries added.</string>
+    <string name="import_failed">This is not a valid BolKhata file. Nothing was added.</string>
+    <string name="delete_all">Delete everything</string>
+    <string name="delete_all_text">All entries, names and models will be deleted for good. You may want to export first.</string>
+    <string name="licenses">Open source licenses</string>
 </resources>

@@ -11,6 +11,9 @@ sealed interface SpeechEvent {
     data class Error(val cause: Throwable) : SpeechEvent
 }
 
+/** A call or another app has the microphone, or the user has switched it off for all apps. */
+class MicrophoneBusyException : Exception()
+
 interface SpeechEngine {
     /** Does nothing if these files are already loaded. */
     suspend fun load(modelPath: String, vadPath: String, language: String)
