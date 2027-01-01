@@ -57,7 +57,7 @@ private val listPadding = PaddingValues(bottom = 96.dp) // room for the button
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun LedgerScreen(viewModel: LedgerViewModel, openModels: () -> Unit) {
+fun LedgerScreen(viewModel: LedgerViewModel, voice: VoiceViewModel, openModels: () -> Unit) {
     var tab by rememberSaveable { mutableIntStateOf(0) }
     var personId by rememberSaveable { mutableStateOf<Long?>(null) }
     var adding by rememberSaveable { mutableStateOf(false) }
@@ -103,7 +103,7 @@ fun LedgerScreen(viewModel: LedgerViewModel, openModels: () -> Unit) {
                     Tab(tab == 0, { tab = 0 }, text = { Text(stringResource(R.string.home)) })
                     Tab(tab == 1, { tab = 1 }, text = { Text(stringResource(R.string.khata)) })
                 }
-                if (tab == 0) Home(viewModel, delete) else Khata(balances) { personId = it }
+                if (tab == 0) Home(viewModel, voice, openModels, delete) else Khata(balances) { personId = it }
             }
         }
     }
@@ -112,10 +112,11 @@ fun LedgerScreen(viewModel: LedgerViewModel, openModels: () -> Unit) {
 }
 
 @Composable
-private fun Home(viewModel: LedgerViewModel, delete: (Long) -> Unit) {
+private fun Home(viewModel: LedgerViewModel, voice: VoiceViewModel, openModels: () -> Unit, delete: (Long) -> Unit) {
     val today by viewModel.today.collectAsStateWithLifecycle()
     val recent by viewModel.recent.collectAsStateWithLifecycle()
     LazyColumn(contentPadding = listPadding) {
+        item { MicPanel(voice, openModels) }
         item {
             Card(Modifier.padding(16.dp).fillMaxWidth()) {
                 Column(Modifier.padding(16.dp), Arrangement.spacedBy(8.dp)) {

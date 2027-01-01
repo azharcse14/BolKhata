@@ -21,11 +21,6 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
-        // TinyASR wrapper. Its checksum is pinned in gradle/verification-metadata.xml.
-        exclusiveContent {
-            forRepository { maven("https://raw.githubusercontent.com/saitawngpha/TinyASRAndroid/maven") }
-            filter { includeModule("com.saitawngpha", "tinyasr") }
-        }
     }
 }
 

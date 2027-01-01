@@ -4,40 +4,25 @@ Checked on 2027-01-01 against the live repositories, published artifacts and the
 
 ## VERIFY items
 
-### 1. TinyASR Android wrapper: usable, pinned to 0.1.2
+### 1. TinyASR: our own build of upstream, not the wrapper
 
-| Question | Result |
+The wrapper (`com.saitawngpha:tinyasr:0.1.2`) has the right license (Apache-2.0) and a working API, and M0 to M2
+depended on it. It was replaced in M3, using the fallback named in the spec, because it contains an upstream version
+from before several live-recognition fixes and no newer release exists.
+
+Measured on a computer with the real Bangla model and synthetic speech (6 test sentences, 60 recordings that start
+just before or during the first word):
+
+| Upstream commit | Recordings with lost words |
 |---|---|
-| License | Apache-2.0, same as upstream |
-| Version | `com.saitawngpha:tinyasr:0.1.2` |
-| Repository | `https://raw.githubusercontent.com/saitawngpha/TinyASRAndroid/maven` (not on Maven Central) |
-| ABIs, minSdk | arm64-v8a and x86_64, minSdk 24, 16 KB page aligned |
-| Upstream commit | `c2e03f26442ab2e4b9e14c3919a85eede2f86d84` |
+| `c2e03f2` (in the wrapper) | 7 of 60. "রহিম আড়াইশো টাকা শোধ করল" became "রহিম রায়", losing the amount |
+| `82df8aa` (ours) | 0 of 60 |
 
-API, read from source and compiled against:
+Half a second of silence in front helped the old version only partly (3 of 60).
 
-```kotlin
-val engine = TinyAsrEngine(modelFile: File, vadFile: File)   // unpacked .tzf and .onnx
-engine.load()                                               // suspend, like all calls below
-engine.startLive(language = "bn")
-engine.push(samples: FloatArray): List<RecognitionEvent>    // Commit, Partial, Replace, EndOfTurn
-engine.finishLive(): List<RecognitionEvent>
-engine.cancelLive()
-engine.close()                                              // not suspend, may block up to 2 s
-MicrophoneCapture.chunks(): Flow<AudioChunk>                // 16 kHz mono, resampled if needed
-LiveTranscript().apply(events).text
-```
-
-Risks:
-
-- **Very new.** First released on 2027-01-01, no stars, one maintainer. Its Maven repository is a git branch that
-  can be rewritten, so `gradle/verification-metadata.xml` pins the AAR's SHA-256. A changed file fails the build
-  (tested with a wrong hash). Update the hash together with the version.
-- **22 commits behind upstream** (`82df8aa`). The missing commits include live-session fixes, among them
-  "preserve first word after sentence cuts". In our sentences the first word is usually the person's name.
-
-Decision: use the wrapper. At the start of M3, take a newer release if there is one. If first words go missing on a
-real phone, use the fallback in the spec: build upstream ourselves.
+- `tools/build_tinyasr.sh` builds the pinned commit and `tinyasr_jni.c` with the installed NDK (28.2).
+  `libtinyasr_jni.so` is committed, so CI and other developers need neither Rust nor the NDK.
+- `cargo-ndk` is not needed: upstream builds as a static library, which the NDK's clang links.
 
 ### 2. Model files: names, sizes and hashes
 
@@ -117,9 +102,25 @@ Other dependencies are added in the milestone that first uses them.
   language models only, and only the exact file in the manifest is accepted.
 - No mirrors are configured yet: `mirrorUrl` is null for every model.
 
+### Speech (M3)
+
+- **Listening ends at the first finished sentence** (TinyASR settles one after a pause of about 1.6 s), when the user
+  taps stop, or after 8 s in which nothing was recognized.
+- **Silence becomes "তাই".** The Bangla model invents this word at the end of silent audio. Ending at the first sentence
+  avoids it after speech, and a result of only "তাই" counts as silence.
+- **Default beam width (4).** Over 82 recordings it lost 7 key words; width 2 lost 18 and width 1 lost 25.
+- A long pause in the middle can still, rarely, lose the words between two pauses. The confirm card (M4) covers this.
+- Listening stops when the app goes to the background.
+- `TinyAsrEngineTest` runs the real model on recordings placed on the device; without them it is skipped.
+
+For M4, from the synthetic speech: amounts often arrive as words without spaces (পাঁচশ, আড়াইশো), নিল as নীল, ভাইয়ের as
+ভাইজের, and ষাট (60) was heard as সাত (7). So the rule-based parser needs spelling variants, and the amount must stay
+easy to see and correct on the card.
+
 ## Owner must test on a real phone
 
 - M2: a large download with the screen off, over the owner's own Wi-Fi and mobile data. Some phone makers stop
   background work.
-- M3: Bangla recognition in airplane mode, especially whether the first word (the name) is kept.
+- M3: Bangla recognition in airplane mode, in a real shop with noise, by several speakers. Only a synthetic voice has
+  been tried so far. Check names, amounts, and whether the first word is kept.
 - M4: GPU and CPU loading, speed, memory and accuracy of each LLM.

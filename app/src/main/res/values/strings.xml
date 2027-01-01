@@ -55,4 +55,17 @@
     <string name="error_server">ফাইলটি পাওয়া যাচ্ছে না</string>
     <string name="error_storage">ফোনে যথেষ্ট জায়গা নেই</string>
     <string name="error_corrupt">ফাইলটি সঠিক নয়</string>
+    <string name="mic_start">কথা বলে লিখুন</string>
+    <string name="mic_stop">কথা শেষ</string>
+    <string name="mic_hint">চাপুন আর বলুন: “করিম ভাই ৫০০ টাকা বাকি নিল”</string>
+    <string name="mic_loading">তৈরি হচ্ছে…</string>
+    <string name="mic_listening">শুনছি…</string>
+    <string name="mic_silence">কিছু শুনতে পাইনি। আরেকবার বলুন।</string>
+    <string name="mic_no_model">কথা বুঝতে বাংলা ভয়েস মডেল লাগবে।</string>
+    <string name="mic_failed">মাইক্রোফোন বা ভয়েস মডেল চালু হয়নি।</string>
+    <string name="mic_denied">মাইক্রোফোনের অনুমতি নেই। হাতে লিখতে পারবেন।</string>
+    <string name="open_settings">সেটিংস খুলুন</string>
+    <string name="mic_permission_title">মাইক্রোফোন ব্যবহার করব?</string>
+    <string name="mic_permission_text">আপনার কথা শুনে হিসাব লিখতে মাইক্রোফোন লাগে। কথা ফোনেই লেখা হয়, কোথাও পাঠানো বা জমা রাখা হয় না।</string>
+    <string name="mic_permission_ok">ঠিক আছে</string>
 </resources>

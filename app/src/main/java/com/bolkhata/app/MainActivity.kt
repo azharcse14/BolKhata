@@ -18,6 +18,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 class MainActivity : ComponentActivity() {
     private val ledger by viewModels<LedgerViewModel>()
+    private val voice by viewModels<VoiceViewModel>()
     private val setup by viewModels<SetupViewModel>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -37,9 +38,15 @@ class MainActivity : ComponentActivity() {
                         BackHandler(onBack = closeSetup)
                         SetupScreen(setup, firstRun == true, closeSetup)
                     }
-                    else -> LedgerScreen(ledger) { showModels = true }
+                    else -> LedgerScreen(ledger, voice) { showModels = true }
                 }
             }
         }
+    }
+
+    /** Never listen behind the user's back. */
+    override fun onStop() {
+        super.onStop()
+        if (!isChangingConfigurations) voice.cancel()
     }
 }

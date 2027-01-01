@@ -55,4 +55,17 @@
     <string name="error_server">The file is not available</string>
     <string name="error_storage">Not enough space on the phone</string>
     <string name="error_corrupt">The file is not correct</string>
+    <string name="mic_start">Speak an entry</string>
+    <string name="mic_stop">Finish speaking</string>
+    <string name="mic_hint">Tap and say: “করিম ভাই ৫০০ টাকা বাকি নিল”</string>
+    <string name="mic_loading">Getting ready…</string>
+    <string name="mic_listening">Listening…</string>
+    <string name="mic_silence">I heard nothing. Please try again.</string>
+    <string name="mic_no_model">Voice needs the Bangla voice model.</string>
+    <string name="mic_failed">The microphone or the voice model did not start.</string>
+    <string name="mic_denied">No microphone permission. You can still write by hand.</string>
+    <string name="open_settings">Open settings</string>
+    <string name="mic_permission_title">Use the microphone?</string>
+    <string name="mic_permission_text">The microphone is needed to write down what you say. Speech is recognized on the phone; it is never sent or stored.</string>
+    <string name="mic_permission_ok">OK</string>
 </resources>
