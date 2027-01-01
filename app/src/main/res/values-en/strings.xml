@@ -1,4 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">BolKhata</string>
+    <string name="home">Home</string>
+    <string name="khata">Khata</string>
+    <string name="today">Today</string>
+    <string name="credit_given">Credit given</string>
+    <string name="payment_received">Payment received</string>
+    <string name="expense">Expense</string>
+    <string name="income">Sales / income</string>
+    <string name="write_by_hand">Write by hand</string>
+    <string name="amount">Amount</string>
+    <string name="amount_error">Enter one valid amount, such as 500 or দেড় হাজার</string>
+    <string name="person">Name</string>
+    <string name="person_error">Enter a name</string>
+    <string name="note">Note</string>
+    <string name="ok">OK</string>
+    <string name="cancel">Cancel</string>
+    <string name="which_person">Who do you mean?</string>
+    <string name="new_person">New: %1$s</string>
+    <string name="no_entries">No entries yet.</string>
+    <string name="no_people">Nobody in the khata yet.</string>
+    <string name="total_due">Total due %1$s</string>
+    <string name="delete">Delete</string>
+    <string name="delete_entry">Delete: %1$s, %2$s</string>
+    <string name="deleted">Deleted</string>
+    <string name="undo">Undo</string>
+    <string name="back">Back</string>
 </resources>

@@ -95,6 +95,16 @@ To check in M4:
 
 Other dependencies are added in the milestone that first uses them.
 
+### Ledger (M1)
+
+- `normalizedName` keeps the honorific. If it were dropped, the UNIQUE column would stop করিম ভাই and করিম চাচা from
+  both existing. Honorifics are dropped only when looking for similar names.
+- An exact name is used directly. Otherwise, if any similar name exists (same without the honorific, or one letter
+  different), the user chooses between those people and a new one.
+- When a sentence marks an amount with টাকা or ৳, unmarked numbers are ignored: "২ কেজি চাল ১২০ টাকা" gives only 120.
+- The parser also accepts সোয়া (+¼). It does not understand পয়সা; decimals such as ৫.৫০ work.
+- An entry must be more than zero and at most 10,000 crore taka.
+
 ## Owner must test on a real phone
 
 Nothing in M0 needs a phone. Later:

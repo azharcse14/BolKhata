@@ -1,4 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">বলখাতা</string>
+    <string name="home">হোম</string>
+    <string name="khata">খাতা</string>
+    <string name="today">আজকের হিসাব</string>
+    <string name="credit_given">বাকি দিলাম</string>
+    <string name="payment_received">বাকি আদায়</string>
+    <string name="expense">খরচ</string>
+    <string name="income">বিক্রি / আয়</string>
+    <string name="write_by_hand">হাতে লিখুন</string>
+    <string name="amount">টাকা</string>
+    <string name="amount_error">একটি সঠিক পরিমাণ লিখুন, যেমন ৫০০ বা দেড় হাজার</string>
+    <string name="person">নাম</string>
+    <string name="person_error">নাম লিখুন</string>
+    <string name="note">নোট</string>
+    <string name="ok">ঠিক আছে</string>
+    <string name="cancel">বাতিল</string>
+    <string name="which_person">কার কথা বলছেন?</string>
+    <string name="new_person">নতুন: %1$s</string>
+    <string name="no_entries">এখনো কোনো হিসাব নেই।</string>
+    <string name="no_people">খাতায় এখনো কেউ নেই।</string>
+    <string name="total_due">মোট বাকি %1$s</string>
+    <string name="delete">মুছুন</string>
+    <string name="delete_entry">মুছুন: %1$s, %2$s</string>
+    <string name="deleted">মুছে ফেলা হয়েছে</string>
+    <string name="undo">ফিরিয়ে আনুন</string>
+    <string name="back">ফিরে যান</string>
 </resources>
